@@ -45,10 +45,13 @@
             <span class="dot" style="background: {{ $colors[$overall] }}"></span>
             <div>
                 <h1>{{ $report->status->label() }}</h1>
-                <div class="muted">{{ count($report->results) }} check(s)</div>
+                @if ($showDetails ?? false)
+                    <div class="muted">{{ count($report->results) }} check(s)</div>
+                @endif
             </div>
         </div>
 
+        @if ($showDetails ?? false)
         <div class="card">
             <table>
                 <thead>
@@ -66,6 +69,7 @@
                 </tbody>
             </table>
         </div>
+        @endif
     </div>
 </body>
 </html>

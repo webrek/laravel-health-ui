@@ -25,18 +25,19 @@ curl -H "Accept: application/json" https://your-app.test/health
 ```json
 {
   "status": "ok",
-  "healthy": true,
-  "checks": [
-    {"name": "database", "status": "ok", "message": "Connection [sqlite] is reachable.", "meta": [], "duration_ms": 0.4},
-    {"name": "cache", "status": "ok", "message": "Cache read/write succeeded.", "meta": [], "duration_ms": 0.2},
-    {"name": "disk_space", "status": "ok", "message": "Disk is 41% full.", "meta": {"used_percent": 41}, "duration_ms": 0.1}
-  ]
+  "healthy": true
 }
 ```
 
 The endpoint returns **200** while the app is healthy and **503** the moment a
 check fails hard — exactly what an uptime monitor needs (Pingdom, UptimeRobot, a
 Kubernetes liveness probe).
+
+Individual checks and diagnostic messages require `?details=1` and the
+`viewHealthDetails` Laravel Gate. Undefined or denied abilities return 403.
+The public HTML page also omits internal details. See the
+[upgrade guide](docs/upgrading-public-health.md) for authenticated monitoring,
+custom views and the unchanged detailed programmatic API.
 
 ## What you get over Laravel's `/up`
 
@@ -147,11 +148,12 @@ php artisan health:check
 ```php
 'route' => env('HEALTH_UI_ROUTE', 'health'),
 
-// Protect the endpoint — it can expose internal details.
+// Add middleware needed to resolve the users allowed to request details.
 'middleware' => [],
+'details_gate' => 'viewHealthDetails',
 
 // Cache the report so frequent polls don't run every check each hit.
-'cache' => ['ttl' => 0, 'store' => null, 'key' => 'health-ui.report'],
+'cache' => ['ttl' => 5, 'store' => null, 'key' => 'health-ui.report'],
 ```
 
 Publish the config and views to customize them:
@@ -161,8 +163,9 @@ php artisan vendor:publish --tag=health-ui-config
 php artisan vendor:publish --tag=health-ui-views
 ```
 
-> The endpoint can reveal internal state. In production, put it behind
-> `middleware` (a token, a signed URL, or an internal network restriction).
+Detailed reports can contain internal state. Authorize only the intended
+operators or authenticated monitors. The `middleware` option can additionally
+restrict the whole endpoint to an internal audience.
 
 ## Requirements
 
