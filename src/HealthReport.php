@@ -51,4 +51,10 @@ final class HealthReport
             'checks' => array_map(fn (Result $r): array => $r->toArray(), $this->results),
         ];
     }
+
+    /** @return array{status: string, healthy: bool} */
+    public function toPublicArray(): array
+    {
+        return ['status' => $this->status->value, 'healthy' => $this->isHealthy()];
+    }
 }

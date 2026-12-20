@@ -4,6 +4,12 @@ All notable changes to `webrek/laravel-health-ui` are documented here. The
 format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and the
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security and upgrade requirements
+- Public HTML and JSON expose only overall status. Request `?details=1` and authorize the configured `viewHealthDetails` Gate to obtain individual checks, messages and metadata. The CLI and `HealthReport::toArray()` keep the detailed format.
+- Default report cache TTL is now five seconds; published configurations retain their explicit setting. See [the upgrade guide](docs/upgrading-public-health.md).
+
 ## [1.2.0] - 2026-06-16
 
 ### Added

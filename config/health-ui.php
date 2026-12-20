@@ -20,13 +20,17 @@ return [
     | Middleware
     |--------------------------------------------------------------------------
     |
-    | Middleware applied to the health route. The endpoint can expose internal
-    | details, so protect it in production — e.g. a signed-URL or token
-    | middleware, or restrict it to an internal network.
+    | Middleware applied to the health route. Public responses contain only
+    | overall status. Add the appropriate authentication/session middleware
+    | when allowing authorized operators to request ?details=1.
     |
     */
 
     'middleware' => [],
+
+    // Detailed JSON/HTML requires ?details=1 and this Gate. Without a defined
+    // ability authorization fails closed. The request is passed to the Gate.
+    'details_gate' => 'viewHealthDetails',
 
     /*
     |--------------------------------------------------------------------------
@@ -39,7 +43,7 @@ return [
     */
 
     'cache' => [
-        'ttl' => (int) env('HEALTH_UI_CACHE_TTL', 0),
+        'ttl' => (int) env('HEALTH_UI_CACHE_TTL', 5),
         'store' => env('HEALTH_UI_CACHE_STORE'),
         'key' => 'health-ui.report',
     ],
